@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Checklist da loja</title>
-<meta name="claude:search" content="Checklist da preparação de uma loja de capas de telemóvel, com tarefas agrupadas por secção que se marcam ao toque. Mostra o progresso de cada secção e o total, permite recolher secções e guarda as marcas no aparelho. Visual escuro e rosa, pensado para iPhone como app no ecrã principal.">
+<meta name="claude:search" content="Checklist da preparação de uma loja de capas de telemóvel, com tarefas agrupadas por secção que se marcam ao toque. Mostra o progresso de cada secção e o total, permite recolher secções e guarda as marcas no aparelho. Visual escuro e rosa, permite adicionar tarefas novas a qualquer secção. Pensado para iPhone como app no ecrã principal.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -50,7 +50,7 @@ h1{margin:26px 0 0;font-size:clamp(30px,8vw,42px);line-height:1.05;font-weight:6
 .bar{height:10px;border-radius:99px;background:#26262A;margin-top:16px;overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--rosa);border-radius:inherit;transition:width .35s ease}
 
-main{padding:18px max(14px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 28px) max(14px,env(safe-area-inset-left,0px))}
+main{padding:18px max(14px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 96px) max(14px,env(safe-area-inset-left,0px))}
 .tools{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 14px}
 .chip{min-height:44px;padding:0 15px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:500;cursor:pointer}
 .chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -97,6 +97,20 @@ dialog p{margin:0 0 18px;color:var(--soft);font-size:15px}
 .row button{flex:1;min-height:48px;border-radius:14px;border:1px solid var(--line);background:none;font-weight:600;cursor:pointer}
 .row .danger{background:var(--rosa);border-color:var(--rosa);color:#fff}
 
+.add{display:block;width:calc(100% - 16px);margin:0 8px 10px;min-height:48px;border:1px dashed var(--champ);border-radius:12px;background:none;color:var(--soft);font-size:15px;font-weight:500;cursor:pointer}
+section.closed .add{display:none}
+li.own{display:flex;align-items:center}
+li.own .it{flex:1}
+.del{flex:none;width:44px;height:44px;border:0;background:none;color:var(--soft);border-radius:12px;cursor:pointer;display:grid;place-items:center}
+.del svg{width:20px;height:20px}
+li.new{animation:hl 1.6s ease}
+@keyframes hl{from{background:light-dark(#FBE3EC,#3A1424)}to{background:transparent}}
+.fab{position:fixed;right:max(18px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 18px);width:60px;height:60px;border-radius:50%;border:0;background:var(--rosa);color:#fff;box-shadow:0 8px 24px rgba(222,26,98,.35);display:grid;place-items:center;cursor:pointer;z-index:5}
+.fab svg{width:28px;height:28px}
+.fl{display:block;font-size:14px;font-weight:500;color:var(--soft);margin:14px 0 6px}
+dialog input,dialog select{width:100%;min-height:50px;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:0 14px}
+dialog select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%;background-size:6px 6px;background-repeat:no-repeat;padding-right:36px}
+dialog form .row{margin-top:20px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 @media (min-width:760px){main{padding-top:26px}}
 </style>
@@ -124,16 +138,29 @@ dialog p{margin:0 0 18px;color:var(--soft);font-size:15px}
     </div>
     <div id="list"></div>
     <div class="foot">
-      <p class="note">As marcas ficam guardadas neste telemóvel. Toque numa tarefa feita para a desmarcar.</p>
+      <p class="note">As marcas ficam guardadas neste telemóvel. Toque numa tarefa feita para a desmarcar, ou no + para adicionar uma nova.</p>
       <button class="chip reset" id="t-reset" type="button">Repor tudo</button>
     </div>
   </div>
 </main>
 
+<button class="fab" id="fab" type="button" aria-label="Adicionar tarefa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+
 <dialog id="dlg">
-  <h2>Repor a checklist?</h2>
-  <p>Todas as tarefas voltam a ficar por fazer.</p>
+  <h2 id="d-t">Repor a checklist?</h2>
+  <p id="d-p">Todas as tarefas voltam a ficar por fazer.</p>
   <div class="row"><button type="button" id="d-no">Cancelar</button><button type="button" class="danger" id="d-yes">Repor</button></div>
+</dialog>
+
+<dialog id="addd">
+  <form id="addf" novalidate>
+    <h2>Nova tarefa</h2>
+    <label class="fl" for="n-txt">Tarefa</label>
+    <input id="n-txt" name="tarefa" type="text" maxlength="160" autocomplete="off" enterkeyhint="done" placeholder="Ex.: Comprar ganchos para expositor">
+    <label class="fl" for="n-sec">Secção</label>
+    <select id="n-sec" name="seccao"></select>
+    <div class="row"><button type="button" id="n-cancel">Cancelar</button><button type="submit" class="danger" id="n-ok">Adicionar</button></div>
+  </form>
 </dialog>
 
 <script>
@@ -153,10 +180,10 @@ const esc = s => s.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",
 const $ = id => document.getElementById(id);
 
 let canStore = true;
-let st = {done:{}, closed:{}, filter:"all"};
+let st = {done:{}, closed:{}, filter:"all", custom:[]};
 try {
   const raw = localStorage.getItem(KEY);
-  if (raw) { const o = JSON.parse(raw); st = {done:o.done||{}, closed:o.closed||{}, filter:o.filter||"all"}; }
+  if (raw) { const o = JSON.parse(raw); st = {done:o.done||{}, closed:o.closed||{}, filter:o.filter||"all", custom:Array.isArray(o.custom)?o.custom.filter(c=>c&&typeof c.t==="string"&&SECS[c.s]):[]}; }
   localStorage.setItem(KEY + "-t", "1"); localStorage.removeItem(KEY + "-t");
 } catch (e) { canStore = false; }
 if (!canStore) $("warn").style.display = "block";
@@ -166,35 +193,44 @@ const save = () => { if (!canStore) return; try { localStorage.setItem(KEY, JSON
 const C = 2 * Math.PI * 19;
 const tick = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const chev = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const trash = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const label = t => { const m = t.match(/^(.*?)\s*(\(opcional\))$/); return m ? esc(m[1]) + ' <span class="opt">' + m[2] + '</span>' : esc(t); };
 
-$("list").innerHTML = SECS.map(([name, items], s) => `
+const lists = () => SECS.forEach(([, items], s) => {
+  const row = (id, t, own) => `<li${own ? ' class="own"' : ''}><button class="it" type="button" role="checkbox" aria-checked="false" data-id="${id}"><span class="box">${tick}</span><span class="lb">${label(t)}</span></button>${own ? `<button class="del" type="button" data-del="${id}" aria-label="Apagar tarefa">${trash}</button>` : ''}</li>`;
+  $("u" + (s+1)).innerHTML = items.map((t, i) => row(`s${s+1}-${i+1}`, t, false)).join("") + st.custom.filter(c => c.s === s).map(c => row(c.id, c.t, true)).join("");
+});
+
+$("list").innerHTML = SECS.map(([name], s) => `
   <section id="s${s+1}">
     <button class="sh" type="button" aria-expanded="true" aria-controls="u${s+1}">
       <svg class="ring" viewBox="0 0 44 44" aria-hidden="true"><circle class="t" cx="22" cy="22" r="19"/><circle class="p" cx="22" cy="22" r="19" stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg>
       <span class="st">${esc(name)}<span class="sn"></span></span>
       <span class="sp"></span>${chev}
     </button>
-    <ul id="u${s+1}">${items.map((t, i) => `<li><button class="it" type="button" role="checkbox" aria-checked="false" data-id="s${s+1}-${i+1}"><span class="box">${tick}</span><span class="lb">${label(t)}</span></button></li>`).join("")}</ul>
+    <ul id="u${s+1}"></ul>
     <p class="empty">Secção concluída.</p>
+    <button class="add" type="button" data-s="${s}">+ Adicionar tarefa</button>
   </section>`).join("");
+$("n-sec").innerHTML = SECS.map(([name], s) => `<option value="${s}">${esc(name)}</option>`).join("");
+lists();
 
 function render() {
   let all = 0, done = 0;
-  SECS.forEach(([, items], s) => {
+  SECS.forEach((_, s) => {
     const sec = $("s" + (s+1));
-    let d = 0;
+    let d = 0, n = 0;
     sec.querySelectorAll(".it").forEach(b => {
       const on = !!st.done[b.dataset.id];
       b.setAttribute("aria-checked", on);
       b.parentNode.hidden = st.filter === "todo" && on;
-      if (on) d++;
+      n++; if (on) d++;
     });
-    const n = items.length; all += n; done += d;
-    sec.querySelector(".p").style.strokeDashoffset = C * (1 - d / n);
+    all += n; done += d;
+    sec.querySelector(".p").style.strokeDashoffset = n ? C * (1 - d / n) : C;
     sec.querySelector(".sp").textContent = `${d}/${n}`;
     sec.querySelector(".sn").textContent = d === n ? "Concluída" : `${n - d} por fazer`;
-    sec.classList.toggle("full", d === n);
+    sec.classList.toggle("full", n > 0 && d === n);
     const closed = !!st.closed[sec.id];
     sec.classList.toggle("closed", closed);
     sec.querySelector(".sh").setAttribute("aria-expanded", !closed);
@@ -211,7 +247,39 @@ function render() {
   $("t-fold").textContent = allClosed ? "Abrir" : "Recolher";
 }
 
+const open = d => d.showModal ? d.showModal() : d.setAttribute("open", "");
+const shut = d => d.close ? d.close() : d.removeAttribute("open");
+const dlg = $("dlg");
+let onYes = null;
+const ask = (title, text, yes, fn) => { $("d-t").textContent = title; $("d-p").textContent = text; $("d-yes").textContent = yes; onYes = fn; open(dlg); };
+$("d-no").onclick = () => shut(dlg);
+$("d-yes").onclick = () => { shut(dlg); if (onYes) onYes(); };
+
+const addDlg = $("addd");
+const openAdd = s => { $("n-txt").value = ""; $("n-sec").value = String(s); open(addDlg); setTimeout(() => $("n-txt").focus(), 50); };
+$("n-cancel").onclick = () => shut(addDlg);
+$("addf").addEventListener("submit", e => {
+  e.preventDefault();
+  const t = $("n-txt").value.trim().replace(/\s+/g, " ");
+  if (!t) { $("n-txt").focus(); return; }
+  const s = +$("n-sec").value;
+  st.custom.push({id: "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), s, t});
+  delete st.closed["s" + (s+1)];
+  save(); lists(); render(); shut(addDlg);
+  const li = $("u" + (s+1)).lastElementChild;
+  if (li) { li.scrollIntoView({block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); li.classList.add("new"); }
+});
+$("fab").onclick = () => openAdd(0);
+
 $("list").addEventListener("click", e => {
+  const del = e.target.closest(".del");
+  if (del) {
+    const id = del.dataset.del, c = st.custom.find(x => x.id === id);
+    if (c) ask("Apagar esta tarefa?", c.t, "Apagar", () => { st.custom = st.custom.filter(x => x.id !== id); delete st.done[id]; save(); lists(); render(); });
+    return;
+  }
+  const add = e.target.closest(".add");
+  if (add) { openAdd(+add.dataset.s); return; }
   const it = e.target.closest(".it");
   if (it) { const id = it.dataset.id; if (st.done[id]) delete st.done[id]; else st.done[id] = 1; save(); render(); return; }
   const sh = e.target.closest(".sh");
@@ -224,10 +292,7 @@ $("t-fold").onclick = () => {
   st.closed = {}; if (!allClosed) SECS.forEach((_, s) => st.closed["s" + (s+1)] = 1);
   save(); render();
 };
-const dlg = $("dlg");
-$("t-reset").onclick = () => { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", ""); };
-$("d-no").onclick = () => dlg.close ? dlg.close() : dlg.removeAttribute("open");
-$("d-yes").onclick = () => { st.done = {}; save(); render(); $("d-no").onclick(); };
+$("t-reset").onclick = () => ask("Repor a checklist?", "Todas as tarefas voltam a ficar por fazer. As tarefas que adicionou continuam na lista.", "Repor", () => { st.done = {}; save(); render(); });
 
 /* Manifest gerado no momento, com o endereço real da página */
 try {
@@ -238,7 +303,7 @@ try {
   document.head.appendChild(l);
 } catch (e) {}
 
-addEventListener("claude:export", e => e.detail.setRows("#list", SECS.flatMap(([name, items], s) => items.map((t, i) => ({"Secção": name, "Tarefa": t, "Feita": st.done[`s${s+1}-${i+1}`] ? "Sim" : "Não"})))));
+addEventListener("claude:export", e => e.detail.setRows("#list", SECS.flatMap(([name, items], s) => items.map((t, i) => [`s${s+1}-${i+1}`, t]).concat(st.custom.filter(c => c.s === s).map(c => [c.id, c.t])).map(([id, t]) => ({"Secção": name, "Tarefa": t, "Feita": st.done[id] ? "Sim" : "Não"})))));
 
 render();
 }
